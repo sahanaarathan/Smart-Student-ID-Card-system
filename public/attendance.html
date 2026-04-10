@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance - Smart ID Card System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { background-color: #121212; color: #ffffff; }
+    .card { background-color: #1e1e1e; border-color: #333; }
+    .navbar { background-color: #1a1a1a !important; }
+    .table { color: #ffffff; }
+    .table thead th { border-color: #333; }
+    .table tbody td { border-color: #333; }
+    .badge-present { background-color: #28a745; }
+    .badge-absent { background-color: #dc3545; }
+    .badge-late { background-color: #ffc107; color: #000; }
+    .stat-card { text-align: center; padding: 20px; }
+    .stat-number { font-size: 2.5rem; font-weight: bold; color: #007bff; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#"><i class="fas fa-id-card"></i> Smart ID System</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="students.html"><i class="fas fa-users"></i> Students</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="attendance.html"><i class="fas fa-clipboard-list"></i> Attendance</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid py-4">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h1 class="text-center mb-4"><i class="fas fa-clipboard-list"></i> Student Attendance</h1>
+      </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <div class="card stat-card">
+          <div class="stat-number" id="totalStudents">0</div>
+          <p class="text-muted mb-0">Total Students</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card">
+          <div class="stat-number" style="color: #28a745;" id="presentCount">0</div>
+          <p class="text-muted mb-0">Present</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card">
+          <div class="stat-number" style="color: #dc3545;" id="absentCount">0</div>
+          <p class="text-muted mb-0">Absent</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card">
+          <div class="stat-number" style="color: #ffc107;" id="lateCount">0</div>
+          <p class="text-muted mb-0">Late</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters and Actions -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-4">
+                <label class="form-label"><i class="fas fa-calendar"></i> Date</label>
+                <input type="date" class="form-control" id="dateFilter">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label"><i class="fas fa-filter"></i> Filter by Status</label>
+                <select class="form-select" id="statusFilter">
+                  <option value="">All</option>
+                  <option value="present">Present</option>
+                  <option value="absent">Absent</option>
+                  <option value="late">Late</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">&nbsp;</label>
+                <div class="btn-group w-100" role="group">
+                  <button type="button" class="btn btn-primary" id="exportPdfBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+                  <button type="button" class="btn btn-primary" id="exportCsvBtn"><i class="fas fa-file-csv"></i> CSV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h5><i class="fas fa-table"></i> Attendance Records</h5>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Check-In Time</th>
+                    <th>Check-Out Time</th>
+                    <th>Status</th>
+                    <th>Duration</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceTableBody">
+                  <!-- Attendance records will be populated here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let attendanceData = [];
+
+    // Set today's date as default
+    document.getElementById('dateFilter').valueAsDate = new Date();
+
+    // Generate mock attendance data for demonstration
+    function generateMockAttendance(students) {
+      const today = new Date();
+      const todayStr = today.toISOString().split('T')[0];
+      
+      attendanceData = students.map(student => {
+        const isPresent = Math.random() > 0.2; // 80% present
+        const isLate = isPresent && Math.random() > 0.7; // 30% of present are late
+        
+        let checkInTime = '';
+        let checkOutTime = '';
+        let status = 'absent';
+
+        if (isPresent) {
+          const checkInHour = isLate ? 9 + Math.floor(Math.random() * 2) : 8 + Math.floor(Math.random() * 2);
+          const checkInMin = Math.floor(Math.random() * 60);
+          checkInTime = `${String(checkInHour).padStart(2, '0')}:${String(checkInMin).padStart(2, '0')}`;
+          
+          const checkOutHour = 16 + Math.floor(Math.random() * 2);
+          const checkOutMin = Math.floor(Math.random() * 60);
+          checkOutTime = `${String(checkOutHour).padStart(2, '0')}:${String(checkOutMin).padStart(2, '0')}`;
+          
+          status = isLate ? 'late' : 'present';
+        }
+
+        return {
+          id: student.id,
+          name: student.name,
+          date: todayStr,
+          checkInTime: checkInTime,
+          checkOutTime: checkOutTime,
+          status: status,
+          duration: isPresent ? '8h 30m' : '-'
+        };
+      });
+
+      updateAttendanceDisplay();
+    }
+
+    function updateAttendanceDisplay() {
+      // Update statistics
+      const total = attendanceData.length;
+      const present = attendanceData.filter(a => a.status === 'present').length;
+      const absent = attendanceData.filter(a => a.status === 'absent').length;
+      const late = attendanceData.filter(a => a.status === 'late').length;
+
+      document.getElementById('totalStudents').textContent = total;
+      document.getElementById('presentCount').textContent = present;
+      document.getElementById('absentCount').textContent = absent;
+      document.getElementById('lateCount').textContent = late;
+
+      // Apply filters
+      const selectedStatus = document.getElementById('statusFilter').value;
+      const filteredData = selectedStatus ? attendanceData.filter(a => a.status === selectedStatus) : attendanceData;
+
+      // Update table
+      const tbody = document.getElementById('attendanceTableBody');
+      tbody.innerHTML = '';
+      filteredData.forEach(record => {
+        const row = document.createElement('tr');
+        const statusBadgeClass = `badge-${record.status}`;
+        row.innerHTML = `
+          <td>${record.id}</td>
+          <td>${record.name}</td>
+          <td>${record.checkInTime || '-'}</td>
+          <td>${record.checkOutTime || '-'}</td>
+          <td><span class="badge ${statusBadgeClass}">${record.status.toUpperCase()}</span></td>
+          <td>${record.duration}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-info" title="View Details"><i class="fas fa-info-circle"></i></button>
+            <button class="btn btn-sm btn-outline-warning" title="Edit"><i class="fas fa-edit"></i></button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Handle filter changes
+    document.getElementById('statusFilter').addEventListener('change', updateAttendanceDisplay);
+    document.getElementById('dateFilter').addEventListener('change', () => {
+      // In a real app, fetch data for the selected date
+      updateAttendanceDisplay();
+    });
+
+    // Function to export as PDF
+    function exportToPDF() {
+      const { jsPDF } = window.jspdf;
+      const selectedDate = document.getElementById('dateFilter').value;
+      const selectedStatus = document.getElementById('statusFilter').value;
+      const filteredData = selectedStatus ? attendanceData.filter(a => a.status === selectedStatus) : attendanceData;
+
+      const doc = new jsPDF();
+      let yPosition = 20;
+
+      // Title
+      doc.setFontSize(18);
+      doc.text('Smart ID Card System', 15, yPosition);
+      doc.setFontSize(14);
+      doc.text('Attendance Report', 15, yPosition + 10);
+
+      yPosition += 25;
+
+      // Date and filter info
+      doc.setFontSize(11);
+      const formattedDate = new Date(selectedDate).toLocaleDateString('en-US', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'});
+      doc.text(`Date: ${formattedDate}`, 15, yPosition);
+      yPosition += 10;
+      if (selectedStatus) {
+        doc.text(`Filter: ${selectedStatus.toUpperCase()}`, 15, yPosition);
+        yPosition += 10;
+      }
+
+      // Statistics
+      doc.setFontSize(12);
+      doc.setFont(undefined, 'bold');
+      doc.text('ATTENDANCE SUMMARY', 15, yPosition);
+      yPosition += 8;
+
+      doc.setFontSize(10);
+      doc.setFont(undefined, 'normal');
+      const total = attendanceData.length;
+      const presentCount = attendanceData.filter(a => a.status === 'present').length;
+      const absentCount = attendanceData.filter(a => a.status === 'absent').length;
+      const lateCount = attendanceData.filter(a => a.status === 'late').length;
+      const attendanceRate = ((presentCount + lateCount) / total * 100).toFixed(2);
+
+      const stats = [
+        `Total Students: ${total}`,
+        `Present: ${presentCount}`,
+        `Late: ${lateCount}`,
+        `Absent: ${absentCount}`,
+        `Attendance Rate: ${attendanceRate}%`
+      ];
+
+      stats.forEach(stat => {
+        doc.text(stat, 15, yPosition);
+        yPosition += 7;
+      });
+
+      yPosition += 5;
+
+      // Table
+      doc.setFontSize(11);
+      doc.setFont(undefined, 'bold');
+      doc.text('DETAILED RECORDS', 15, yPosition);
+      yPosition += 8;
+
+      // Table headers
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'bold');
+      const headers = ['ID', 'Name', 'Check-In', 'Check-Out', 'Status', 'Duration'];
+      const columnWidths = [15, 35, 25, 25, 20, 20];
+      let xPosition = 15;
+
+      headers.forEach((header, index) => {
+        doc.text(header, xPosition, yPosition);
+        xPosition += columnWidths[index];
+      });
+
+      yPosition += 7;
+      doc.setDrawColor(180);
+      doc.line(15, yPosition, 195, yPosition);
+      yPosition += 3;
+
+      // Table rows
+      doc.setFont(undefined, 'normal');
+      doc.setFontSize(8);
+
+      filteredData.forEach(record => {
+        if (yPosition > 270) {
+          doc.addPage();
+          yPosition = 15;
+        }
+
+        xPosition = 15;
+        const rowData = [
+          record.id,
+          record.name,
+          record.checkInTime || '-',
+          record.checkOutTime || '-',
+          record.status.toUpperCase(),
+          record.duration
+        ];
+
+        rowData.forEach((data, index) => {
+          doc.text(String(data), xPosition, yPosition);
+          xPosition += columnWidths[index];
+        });
+
+        yPosition += 6;
+      });
+
+      // Footer
+      doc.setFontSize(8);
+      doc.setTextColor(150);
+      const pageCount = doc.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.text(`Generated on ${new Date().toLocaleString()}`, 15, doc.internal.pageSize.getHeight() - 10);
+        doc.text(`Page ${i} of ${pageCount}`, doc.internal.pageSize.getWidth() - 30, doc.internal.pageSize.getHeight() - 10);
+      }
+
+      // Download PDF
+      doc.save(`attendance_${selectedDate}.pdf`);
+
+      // Show success message
+      showExportSuccess('PDF');
+    }
+
+    // Function to export as CSV
+    function exportToCSV() {
+      const selectedDate = document.getElementById('dateFilter').value;
+      const selectedStatus = document.getElementById('statusFilter').value;
+      const filteredData = selectedStatus ? attendanceData.filter(a => a.status === selectedStatus) : attendanceData;
+
+      // Prepare CSV content
+      let csvContent = 'data:text/csv;charset=utf-8,';
+      csvContent += 'Smart ID Card System - Attendance Report\n';
+      csvContent += `Date: ${new Date(selectedDate).toLocaleDateString('en-US', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'})}\n`;
+      if (selectedStatus) {
+        csvContent += `Filter: ${selectedStatus.toUpperCase()}\n`;
+      }
+      csvContent += '\n';
+
+      // Add statistics
+      const total = attendanceData.length;
+      const presentCount = attendanceData.filter(a => a.status === 'present').length;
+      const absentCount = attendanceData.filter(a => a.status === 'absent').length;
+      const lateCount = attendanceData.filter(a => a.status === 'late').length;
+
+      csvContent += 'ATTENDANCE SUMMARY\n';
+      csvContent += `Total Students: ${total}\n`;
+      csvContent += `Present: ${presentCount}\n`;
+      csvContent += `Late: ${lateCount}\n`;
+      csvContent += `Absent: ${absentCount}\n`;
+      csvContent += `Attendance Rate: ${((presentCount + lateCount) / total * 100).toFixed(2)}%\n`;
+      csvContent += '\n';
+
+      // Add table headers
+      csvContent += 'Student ID,Name,Check-In Time,Check-Out Time,Status,Duration\n';
+
+      // Add attendance records
+      filteredData.forEach(record => {
+        csvContent += `${record.id},"${record.name}",${record.checkInTime || '-'},${record.checkOutTime || '-'},${record.status.toUpperCase()},${record.duration}\n`;
+      });
+
+      // Create blob and download
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `attendance_${selectedDate}.csv`);
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      
+      link.click();
+      document.body.removeChild(link);
+
+      showExportSuccess('CSV');
+    }
+
+    // Show success message
+    function showExportSuccess(format) {
+      const pdfBtn = document.getElementById('exportPdfBtn');
+      const csvBtn = document.getElementById('exportCsvBtn');
+      const originalPdfText = pdfBtn.innerHTML;
+      const originalCsvText = csvBtn.innerHTML;
+
+      pdfBtn.innerHTML = '<i class="fas fa-check"></i> Exported!';
+      pdfBtn.disabled = true;
+      csvBtn.innerHTML = '<i class="fas fa-check"></i> Exported!';
+      csvBtn.disabled = true;
+
+      setTimeout(() => {
+        pdfBtn.innerHTML = originalPdfText;
+        pdfBtn.disabled = false;
+        csvBtn.innerHTML = originalCsvText;
+        csvBtn.disabled = false;
+      }, 2000);
+    }
+
+    // Export button click handlers
+    document.getElementById('exportPdfBtn').addEventListener('click', exportToPDF);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
+
+    // Listen for student updates and generate attendance data
+    socket.on('update-students', (students) => {
+      generateMockAttendance(students);
+    });
+  </script>
+</body>
+</html>
